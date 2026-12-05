@@ -1,0 +1,12 @@
+{
+  "file_name": "Qwen3-4B-Instruct-2507-Q4_K_M.gguf",
+  "source": "https://modelscope.cn/models/unsloth/Qwen3-4B-Instruct-2507-GGUF/resolve/master/Qwen3-4B-Instruct-2507-Q4_K_M.gguf",
+  "base_model": "Qwen/Qwen3-4B-Instruct-2507",
+  "quantized_repository": "unsloth/Qwen3-4B-Instruct-2507-GGUF",
+  "source_revision": "0b0406b39725d752255ffeb48f102c66f98e14aa",
+  "expected_size": 2497281120,
+  "actual_size": 2497281120,
+  "expected_sha256": "3605803b982cb64aead44f6c1b2ae36e3acdb41d8e46c8a94c6533bc4c67e597",
+  "actual_sha256": "3605803b982cb64aead44f6c1b2ae36e3acdb41d8e46c8a94c6533bc4c67e597",
+  "verified": true
+}

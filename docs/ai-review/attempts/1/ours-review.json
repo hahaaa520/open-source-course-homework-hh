@@ -1,0 +1,30 @@
+{
+  "report_id": "ours",
+  "scores": {
+    "reproducibility": 20,
+    "coverage": 15,
+    "evidence": 15,
+    "redlines": 10,
+    "limitations": 10,
+    "clarity": 10
+  },
+  "total": 100,
+  "summary": "测试工具使用报告详细记录了环境、依赖、命令、初始化和版本的明确性，测试设计覆盖了正常、异常、边界、权限与核心业务的全面覆盖，结果证据支撑了原始输出和断言，安全与负向测试实际进入，文档清晰度结构合理，但未通过与未执行项需进一步明确。",
+  "strengths": [
+    {
+      "evidence": "测试设计覆盖了正常、异常、边界、权限与核心业务的全面覆盖",
+      "comment": "优点"
+    }
+  ],
+  "issues": [
+    {
+      "severity": "high",
+      "evidence": "未通过与未执行项需进一步明确",
+      "comment": "问题",
+      "recommendation": "明确未通过与未执行项"
+    }
+  ],
+  "unverified": [
+    "未通过与未执行项需进一步明确"
+  ]
+}

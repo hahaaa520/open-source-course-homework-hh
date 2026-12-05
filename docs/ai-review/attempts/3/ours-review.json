@@ -1,0 +1,61 @@
+{
+  "issues": [
+    {
+      "comment": "缺少依赖安装或初始化步骤时不能超过 20。",
+      "evidence": "待评审报告",
+      "recommendation": "建议在报告中补充环境和工具安装步骤，包括 Python 依赖的安装方法和 npm 的安装方法。",
+      "severity": "high"
+    },
+    {
+      "comment": "只写概括而没有具体场景时不能超过 12。",
+      "evidence": "待评审报告",
+      "recommendation": "建议在测试覆盖内容部分提供具体场景和截图作为证据。",
+      "severity": "high"
+    },
+    {
+      "comment": "只有汇总数字而没有原始日志路径或原文摘录时不能超过 12。",
+      "evidence": "待评审报告",
+      "recommendation": "建议在测试结果证据部分提供具体的日志路径和原文摘录。",
+      "severity": "high"
+    },
+    {
+      "comment": "只有原则没有场景时不能超过 8。",
+      "evidence": "待评审报告",
+      "recommendation": "建议在红线测试部分提供具体场景和截图作为证据。",
+      "severity": "high"
+    }
+  ],
+  "report_id": "ours",
+  "scores": {
+    "clarity": 10,
+    "coverage": 12,
+    "evidence": 12,
+    "limitations": 10,
+    "redlines": 8,
+    "reproducibility": 20
+  },
+  "strengths": [
+    {
+      "comment": "提供了详细的测试覆盖内容和场景。",
+      "evidence": "待评审报告"
+    },
+    {
+      "comment": "提供了详细的测试结果证据。",
+      "evidence": "待评审报告"
+    },
+    {
+      "comment": "提供了详细的红线测试场景。",
+      "evidence": "待评审报告"
+    },
+    {
+      "comment": "提供了详细的环境和工具安装步骤。",
+      "evidence": "待评审报告"
+    }
+  ],
+  "summary": "报告提供了详细的测试覆盖内容、结果证据和红线测试场景，但需要补充环境和工具安装步骤，提供具体场景和日志路径作为证据。",
+  "total": 72,
+  "unverified": [
+    "未验证真实外部 LLM 的可用性、准确率、延迟和成本。",
+    "未接入真实 SCADA、EAM、客户数据库、生产认证和设备控制。"
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "ollama": {
+    "release": "v0.40.21",
+    "official_release_url": "https://github.com/ollama/ollama/releases/tag/v0.40.21",
+    "asset": "ollama-windows-arm64.zip",
+    "asset_url": "https://github.com/ollama/ollama/releases/download/v0.40.21/ollama-windows-arm64.zip",
+    "size_bytes": 463099856,
+    "sha256": "6cd6e85c7a18a6d18bd16e0396bb920c8edadbdeda35b8cb021b8c4eb05a5d66",
+    "transport_note": "官方直连过慢，公开文件通过 gh-proxy.com 分段传输；运行前已核对与官方 SHA-256 完全一致。"
+  },
+  "model": {
+    "name_in_ollama": "qwen3:4b-instruct-2507",
+    "base_model": "Qwen/Qwen3-4B-Instruct-2507",
+    "quantization_repository": "unsloth/Qwen3-4B-Instruct-2507-GGUF",
+    "source_revision": "0b0406b39725d752255ffeb48f102c66f98e14aa",
+    "file": "Qwen3-4B-Instruct-2507-Q4_K_M.gguf",
+    "file_url": "https://modelscope.cn/models/unsloth/Qwen3-4B-Instruct-2507-GGUF/resolve/master/Qwen3-4B-Instruct-2507-Q4_K_M.gguf",
+    "size_bytes": 2497281120,
+    "sha256": "3605803b982cb64aead44f6c1b2ae36e3acdb41d8e46c8a94c6533bc4c67e597",
+    "source_note": "量化文件大小与 SHA-256 来自 unsloth 的 ModelScope 仓库 API；下载后独立复核，再导入 Ollama。"
+  },
+  "preliminary_models": [
+    {
+      "name_in_ollama": "qwen2.5:1.5b",
+      "source_repository": "Qwen/Qwen2.5-1.5B-Instruct-GGUF",
+      "source_revision": "e8b19c78f775ccbcf6df15ceace6bb5276f09765",
+      "file": "qwen2.5-1.5b-instruct-q4_k_m.gguf",
+      "sha256": "6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e",
+      "note": "第 1、2 轮试运行；因引文、算术或条数校验未通过，不作为最终结论。"
+    },
+    {
+      "name_in_ollama": "qwen2.5:3b",
+      "source_repository": "Qwen/Qwen2.5-3B-Instruct-GGUF",
+      "source_revision": "4f524e37fc494cea95ce8868029df33b64b0f67b",
+      "file": "qwen2.5-3b-instruct-q4_k_m.gguf",
+      "sha256": "626b4a6678b86442240e33df819e00132d3ba7dddfe1cdc4fbb18e0a9615c62d",
+      "note": "第 3 轮试运行；存在占位引文和与报告事实相反的意见，不作为最终结论。"
+    }
+  ]
+}

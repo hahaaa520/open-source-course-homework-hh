@@ -1,0 +1,22 @@
+{
+  "scope": "仅校验 AI 文档评审结构与引文，不代表测试执行或教师评分",
+  "results": [
+    {
+      "report_id": "ours",
+      "valid": true,
+      "reported_total": 84,
+      "calculated_total": 84,
+      "evidence_count": 4,
+      "errors": []
+    },
+    {
+      "report_id": "peer",
+      "valid": true,
+      "reported_total": 87,
+      "calculated_total": 87,
+      "evidence_count": 4,
+      "errors": []
+    }
+  ],
+  "all_valid": true
+}

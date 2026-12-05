@@ -1,0 +1,11 @@
+{
+  "file": "ollama-windows-arm64.zip",
+  "expected_size_bytes": 463099856,
+  "actual_size_bytes": 463099856,
+  "expected_sha256": "6cd6e85c7a18a6d18bd16e0396bb920c8edadbdeda35b8cb021b8c4eb05a5d66",
+  "actual_sha256": "6cd6e85c7a18a6d18bd16e0396bb920c8edadbdeda35b8cb021b8c4eb05a5d66",
+  "sha256_matches": true,
+  "zip_crc_test": "passed",
+  "version_command_output": "client version is 0.40.21",
+  "api_version": "0.40.21"
+}

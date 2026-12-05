@@ -26,6 +26,7 @@
 | [`docs/风电巡检与运维协同-智能体开发提示词.md`](docs/风电巡检与运维协同-智能体开发提示词.md) | 可复用的完整约束与交付提示词 |
 | [`docs/风电巡检与运维协同-训练成果与核验记录.md`](docs/风电巡检与运维协同-训练成果与核验记录.md) | 已观察到的训练结果与未验证事项 |
 | [`docs/测试工具使用报告.md`](docs/测试工具使用报告.md) | 测试环境、命令、结果、证据和限制 |
+| [`docs/ai-review/README.md`](docs/ai-review/README.md) | Ollama 本地模型双报告评审、原始输出与独立校验 |
 | [`docs/evidence/`](docs/evidence/) | 原始命令输出、HTTP 自测和真实页面截图 |
 | [`docs/风电巡检与运维协同-商业化测算.md`](docs/风电巡检与运维协同-商业化测算.md) | 首年成本、人天单价、报价区间及 ROI |
 | [`docs/commercialization/`](docs/commercialization/) | 项目一页纸、成本拆解表、单价推导表 |

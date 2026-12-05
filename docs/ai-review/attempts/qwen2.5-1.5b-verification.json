@@ -1,0 +1,9 @@
+{
+  "file": "qwen2.5-1.5b-instruct-q4_k_m.gguf",
+  "expected_size_bytes": 1117320736,
+  "actual_size_bytes": 1117320736,
+  "expected_sha256": "6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e",
+  "actual_sha256": "6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e",
+  "matches": true,
+  "verified_by": "下载脚本完成后，又以独立 Python 流式读取复核"
+}

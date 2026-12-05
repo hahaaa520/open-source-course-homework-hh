@@ -1,0 +1,34 @@
+{
+  "scope": "仅校验 AI 文档评审结构与引文，不代表测试执行或教师评分",
+  "results": [
+    {
+      "report_id": "ours",
+      "valid": false,
+      "reported_total": 77,
+      "calculated_total": 77,
+      "evidence_count": 2,
+      "errors": [
+        "strengths 应有 2～4 条，实际为 1 条",
+        "strengths[0] 的 evidence 不是报告原文精确子串",
+        "issues 应有 2～4 条，实际为 1 条",
+        "issues[0] 的 evidence 不是报告原文精确子串",
+        "summary 缺失、不是字符串或超过 100 字"
+      ]
+    },
+    {
+      "report_id": "peer",
+      "valid": false,
+      "reported_total": 77,
+      "calculated_total": 85,
+      "evidence_count": 3,
+      "errors": [
+        "total=77，分项求和=85",
+        "strengths[0] 的 evidence 不是报告原文精确子串",
+        "strengths[1] 的 evidence 不是报告原文精确子串",
+        "issues 应有 2～4 条，实际为 1 条",
+        "issues[0] 的 evidence 不是报告原文精确子串"
+      ]
+    }
+  ],
+  "all_valid": false
+}

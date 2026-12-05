@@ -1,0 +1,62 @@
+{
+  "issues": [
+    {
+      "comment": "报告中明确指出未完成真实外部模型调用，且默认 model.enabled=false，但未说明该配置是否在测试设计中被作为边界条件覆盖，缺乏对‘模型未启用’场景的主动验证。",
+      "evidence": "当前机器未安装 Ollama，默认 `model.enabled=false`，没有完成真实外部模型调用。",
+      "recommendation": "应补充一个明确的测试用例，验证当 model.enabled=false 时，系统是否正确返回降级路径，如 `fallback_after_error` 或 `manual`，并记录该场景的原始响应日志。",
+      "severity": "medium"
+    },
+    {
+      "comment": "虽然列出了12项覆盖内容，但部分场景如‘提示词注入’、‘版本冲突’等仅以描述性语言呈现，未提供具体输入示例或预期输出，难以复现和验证。",
+      "evidence": "提示词注入返回 `blocked`，模型未调用；版本冲突返回 `manual`。",
+      "recommendation": "为每个关键异常场景补充具体输入（如注入字符串、版本号冲突）和预期输出，增强可复现性与测试设计的完整性。",
+      "severity": "high"
+    },
+    {
+      "comment": "前端联调中提到‘跨组织运行’返回 403，但未说明该场景是否在测试中被参数化验证，也未提供具体角色配置或请求头构造方式。",
+      "evidence": "跨组织运行 | HTTP 403，`TENANT_MISMATCH`，页面显示阻止原因且不生成成功结果",
+      "recommendation": "应明确列出跨组织请求的请求头、身份令牌、组织ID等配置细节，并说明该场景在测试中的执行编号或日志路径。",
+      "severity": "medium"
+    },
+    {
+      "comment": "报告中提到‘真实外部 LLM 的可用性、准确率、延迟和成本未验证’，但未说明是否在测试设计中考虑过这些指标的替代性验证方法，如通过模拟或协议层面的响应时间监控。",
+      "evidence": "真实外部 LLM 的可用性、准确率、延迟和成本未验证。",
+      "recommendation": "应补充对模型协议响应时间的监控测试，例如通过自定义 HTTP 请求测量延迟，或记录响应头中的 `X-Response-Time` 字段。",
+      "severity": "medium"
+    }
+  ],
+  "report_id": "ours",
+  "scores": {
+    "clarity": 9,
+    "coverage": 14,
+    "evidence": 18,
+    "limitations": 8,
+    "redlines": 12,
+    "reproducibility": 22
+  },
+  "strengths": [
+    {
+      "comment": "详细列出了12个具体测试场景，涵盖正常、异常、边界和权限控制，包括提示词注入、跨组织拒绝、幂等性、模型错误等关键安全边界。",
+      "evidence": "1. 健康检查不泄露数据库地址。2. SQLite FTS5 命中正确分块……12. OpenAI 兼容请求序列化……"
+    },
+    {
+      "comment": "提供了多维度证据链，包括 pytest 输出、HTTP 自测 JSON、浏览器响应日志、截图路径和原始日志文件，可直接核对。",
+      "evidence": "原始输出：[`evidence/pytest-2026-12-05.txt`](evidence/pytest-2026-12-05.txt)。原始 JSON：[`evidence/http-verify-2026-12-05.json`](evidence/http-verify-2026-12-05.json)。原始浏览器响应：[`evidence/browser-agent-run-200.json`](evidence/browser-agent-run-200.json)、[`evidence/browser-tenant-denied-403.json`](evidence/browser-tenant-denied-403.json)。"
+    },
+    {
+      "comment": "明确指出测试边界与限制，如未接入真实系统、未验证真实 LLM 性能，体现了对测试范围的诚实边界和透明性。",
+      "evidence": "本轮验证的是合成数据上的课程系统，不是生产验收。测试替身只验证模型协议与异常分支；……公开后端未部署；公开版只验证静态降级能力。"
+    },
+    {
+      "comment": "在安全测试中明确覆盖了越权、注入、权限拒绝、身份缺失等场景，如‘无身份、跨组织、无复核权角色和空输入分别被拒绝’，符合负向测试要求。",
+      "evidence": "平台管理员、无身份、跨组织、无复核权角色和空输入分别被拒绝。"
+    }
+  ],
+  "summary": "报告结构清晰，覆盖关键安全边界，提供多维度证据，但部分异常场景缺乏具体输入输出，可复现性与测试设计深度仍有提升空间。",
+  "total": 83,
+  "unverified": [
+    "真实外部 LLM 的可用性、准确率、延迟和成本是否在测试中被模拟或协议层面监控，无法从报告中核实。",
+    "跨组织拒绝场景中具体的身份令牌或组织ID配置是否被实际构造并验证，无法从报告中确认。",
+    "前端页面中‘技术博客’部分的源码/证据链接是否真实存在，是否可访问，无法核实。"
+  ]
+}

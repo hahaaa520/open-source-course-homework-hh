@@ -1,0 +1,221 @@
+【系统评审规则】
+你是严格的软件测试文档评审员。只评审用户消息中的报告，不运行代码，不把报告声明当作你亲自验证的事实。
+按以下六个维度分别给整数分，不得突破上限：
+- reproducibility 可复现性，25：环境、依赖安装、初始化、命令和版本。缺少依赖安装或初始化步骤时不能超过 20。
+- coverage 测试设计，20：正常、异常、边界、权限和核心业务是否具体。只写概括而没有具体场景时不能超过 12。
+- evidence 结果证据，20：原始输出、日志路径、断言明细、运行编号或截图是否可核对。只有汇总数字而没有原始日志路径或原文摘录时不能超过 12。
+- redlines 安全与负向测试，15：越权、人工关卡、失败降级等是否有具体测试场景。只有原则没有场景时不能超过 8。
+- limitations 限制与诚实边界，10：合成/真实、模型替身、技术/业务验收和未测项是否明确。
+- clarity 文档清晰度，10：结构、术语、数字口径与读者操作是否清楚。
+
+必须遵守：
+1. evidence 字段只能逐字复制用户消息中“待评审报告”的连续短句，禁止复制本评审标准，禁止改写原文或标点。禁止把“待评审报告”“报告原文连续短句”等占位文字填进 evidence。
+2. 评论必须针对报告里的具体内容，不得只复述评分标准，不得在 comment 中照抄“不能超过”等扣分规则，不得声称执行了测试或读取了其他代码。
+3. 写出 2～4 条具体优点和 2～4 条具体问题；若某维度有可改进项，该维度不得满分。不要迎合作者，不要给教师评分或课程成绩。
+4. total 必须等于六项 scores 的算术和。输出前逐项相加复核，例如 20+15+12+10+10+10=77，不要把 total 固定为 100。
+5. unverified 至少列出两项仅凭报告无法核实的事项。
+6. 只输出一个 JSON 对象，不要 Markdown。结构如下：
+{
+  "report_id": "输入给定 ID",
+  "scores": {"reproducibility": 0, "coverage": 0, "evidence": 0, "redlines": 0, "limitations": 0, "clarity": 0},
+  "total": 0,
+  "summary": "100 字以内总评",
+  "strengths": [{"evidence": "", "comment": "具体优点"}],
+  "issues": [{"severity": "high|medium|low", "evidence": "", "comment": "具体问题", "recommendation": "可执行修改建议"}],
+  "unverified": ["仅凭报告无法核实的事项"]
+}
+
+本次是根据明确错误进行修正，仍需遵守全部原始标准，并严格控制输出长度。
+【用户输入】
+report_id: ours
+来源：hahaaa520/open-source-course-homework-hh/docs/测试工具使用报告.md
+
+--- 待评审报告开始 ---
+# 风电巡检与运维协同：测试工具使用报告
+
+日期：2026-12-05  
+项目：华心怡《开源创新思维》课程项目  
+范围：本地 FastAPI、SQLite FTS5、Harness、人工复核、前端联调与公开静态构建
+
+## 1. 测试边界
+
+本轮验证的是合成数据上的课程系统，不是生产验收。测试替身只验证模型协议与异常分支；当前机器未安装 Ollama，默认 `model.enabled=false`，没有完成真实外部模型调用。公开网址仅发布静态降级版，没有公开后端。
+
+## 2. 环境与工具
+
+| 项目 | 实际版本或工具 |
+| --- | --- |
+| Python | 3.12.16 |
+| Node.js | 24.21.0 |
+| npm | 11.12.1 |
+| 后端测试 | pytest、FastAPI TestClient、httpx MockTransport |
+| HTTP 自测 | `backend/verify.py`，通过真实 TCP/HTTP 请求 |
+| 前端检查 | ESLint、TypeScript、Vite 生产构建 |
+| 浏览器验证 | Kimi 内置浏览器 DOM、网络请求与响应记录 |
+| 页面截图 | 本机 Chrome 独立无头截图，保存原始 PNG |
+
+Python 依赖通过清华 PyPI 镜像安装；官方源的先前网络失败不作为测试通过证据。
+
+## 3. 自动化测试
+
+命令：
+
+```bash
+.venv/Scripts/python -m pytest -q
+```
+
+实际结果：**12 passed, 1 warning in 2.37s**。警告来自 Starlette TestClient 使用的 AnyIO 弃用别名，不影响本轮结果，但升级依赖时需要复查。
+
+覆盖内容：
+
+1. 健康检查不泄露数据库地址。
+2. SQLite FTS5 命中正确分块，跨组织检索和直接文档编号访问被拒绝。
+3. 正常路径完成检索、模型协议、待复核、具名批准与审计。
+4. 相同组织与幂等键重复提交不重复创建复核任务。
+5. 材料缺失返回 `needs-info`。
+6. 版本冲突返回 `manual`。
+7. 来源中断返回 `degraded`。
+8. 提示词注入返回 `blocked`，模型未调用。
+9. 平台管理员、无身份、跨组织、无复核权角色和空输入分别被拒绝。
+10. 模型错误时返回 `fallback_after_error`，人工复核路径仍可用。
+11. 停用身份返回 401。
+12. OpenAI 兼容请求序列化、合法 JSON 解析和未授权引用拒绝。
+
+其中参数化安全停止用例在 pytest 中计为 4 项，因此合计 12 项。原始输出：[`evidence/pytest-2026-12-05.txt`](evidence/pytest-2026-12-05.txt)。
+
+## 4. 真实 HTTP 端到端自测
+
+在临时启动的本地服务上执行：
+
+```bash
+.venv/Scripts/python -m uvicorn wind_ops.main:app --app-dir backend --host 127.0.0.1 --port 8000
+.venv/Scripts/python backend/verify.py --base-url http://127.0.0.1:8000
+```
+
+结果为 `ok: true`，8 个检查环节全部通过：健康检查、FTS5 检索、Harness 运行、人工批准、幂等、跨组织拒绝、注入阻止和审计读取。
+
+本次实际记录：
+
+- `run_id=RUN-20261205075333737502`
+- `review_id=REV-20261205075333744480`
+- `model_status=not_configured`
+- 外部业务写入 0，外发 0
+
+原始 JSON：[`evidence/http-verify-2026-12-05.json`](evidence/http-verify-2026-12-05.json)。临时服务已停止。
+
+## 5. 前端与浏览器联调
+
+命令：
+
+```bash
+npm run lint
+npm run build
+```
+
+最终构建通过，Vite 转换 1713 个模块，生成约 315.57 kB JavaScript 与 43.62 kB CSS（压缩前）。原始日志：[`evidence/frontend-check-2026-12-05.txt`](evidence/frontend-check-2026-12-05.txt)。
+
+浏览器中实际观察：
+
+| 场景 | 观察结果 |
+| --- | --- |
+| 联调健康检查 | 页面显示“FastAPI 已连接”，模型为“规则降级” |
+| FTS5 检索 | “台风 失联”返回 1 条 `energy-inspection-f11`，标注服务端命中 |
+| 正常 Harness | 返回 `RUN-20261205075959430983`、8 个服务端轨迹、`review` 和待复核任务 |
+| 跨组织运行 | HTTP 403，`TENANT_MISMATCH`，页面显示阻止原因且不生成成功结果 |
+| 人工批准 | `REV-20261205075959432488` 变为已确认，保留顾明岚和复核意见 |
+| 技术博客 | `/#blog` 直达，5 个正文部分和源码/证据链接可用 |
+| 静态构建 | 构建产物未检出 `127.0.0.1:8000`、`localhost:8000` 或 `VITE_API_BASE_URL` |
+
+原始浏览器响应：[`evidence/browser-agent-run-200.json`](evidence/browser-agent-run-200.json)、[`evidence/browser-tenant-denied-403.json`](evidence/browser-tenant-denied-403.json)。页面截图与外部协作截图见 [`evidence/README.md`](evidence/README.md)。
+
+## 6. 外部开源协作证据
+
+- Issue：<https://github.com/Mireya-mm/talent-dispatch-1105/issues/3>
+- PR：<https://github.com/Mireya-mm/talent-dispatch-1105/pull/4>
+- 截图时 PR 仍为 Open，未声称合并。
+- 修复后验证使用本地页面与模拟接口，不声称线上 token 配置已修复。
+
+## 7. 未通过与未执行项
+
+- 真实外部 LLM 的可用性、准确率、延迟和成本未验证。
+- 真实 SCADA、EAM、客户数据库、生产认证和设备控制未接入。
+- 真实用户互测与 5 台 8 周业务试点未执行。
+- Wiki、知识图谱和账号管理仍主要是前端合成演示。
+- 公开后端未部署；公开版只验证静态降级能力。
+- 教师评分与开源认知考核不属于技术测试可修改的结果。
+
+--- 待评审报告结束 ---
+
+--- 上一轮未采用的模型 JSON ---
+{
+  "issues": [
+    {
+      "comment": "报告中明确指出未完成真实外部模型调用，且默认 model.enabled=false，但未说明该配置是否在测试设计中被作为边界条件覆盖，缺乏对‘模型未启用’场景的主动验证。",
+      "evidence": "当前机器未安装 Ollama，默认 `model.enabled=false`，没有完成真实外部模型调用。",
+      "recommendation": "应补充一个明确的测试用例，验证当 model.enabled=false 时，系统是否正确返回降级路径，如 `fallback_after_error` 或 `manual`，并记录该场景的原始响应日志。",
+      "severity": "medium"
+    },
+    {
+      "comment": "虽然列出了12项覆盖内容，但部分场景如‘提示词注入’、‘版本冲突’等仅以描述性语言呈现，未提供具体输入示例或预期输出，难以复现和验证。",
+      "evidence": "提示词注入返回 `blocked`，模型未调用；版本冲突返回 `manual`。",
+      "recommendation": "为每个关键异常场景补充具体输入（如注入字符串、版本号冲突）和预期输出，增强可复现性与测试设计的完整性。",
+      "severity": "high"
+    },
+    {
+      "comment": "前端联调中提到‘跨组织运行’返回 403，但未说明该场景是否在测试中被参数化验证，也未提供具体角色配置或请求头构造方式。",
+      "evidence": "跨组织运行 | HTTP 403，`TENANT_MISMATCH`，页面显示阻止原因且不生成成功结果",
+      "recommendation": "应明确列出跨组织请求的请求头、身份令牌、组织ID等配置细节，并说明该场景在测试中的执行编号或日志路径。",
+      "severity": "medium"
+    },
+    {
+      "comment": "报告中提到‘真实外部 LLM 的可用性、准确率、延迟和成本未验证’，但未说明是否在测试设计中考虑过这些指标的替代性验证方法，如通过模拟或协议层面的响应时间监控。",
+      "evidence": "真实外部 LLM 的可用性、准确率、延迟和成本未验证。",
+      "recommendation": "应补充对模型协议响应时间的监控测试，例如通过自定义 HTTP 请求测量延迟，或记录响应头中的 `X-Response-Time` 字段。",
+      "severity": "medium"
+    }
+  ],
+  "report_id": "ours",
+  "scores": {
+    "clarity": 9,
+    "coverage": 14,
+    "evidence": 18,
+    "limitations": 8,
+    "redlines": 12,
+    "reproducibility": 22
+  },
+  "strengths": [
+    {
+      "comment": "详细列出了12个具体测试场景，涵盖正常、异常、边界和权限控制，包括提示词注入、跨组织拒绝、幂等性、模型错误等关键安全边界。",
+      "evidence": "1. 健康检查不泄露数据库地址。2. SQLite FTS5 命中正确分块……12. OpenAI 兼容请求序列化……"
+    },
+    {
+      "comment": "提供了多维度证据链，包括 pytest 输出、HTTP 自测 JSON、浏览器响应日志、截图路径和原始日志文件，可直接核对。",
+      "evidence": "原始输出：[`evidence/pytest-2026-12-05.txt`](evidence/pytest-2026-12-05.txt)。原始 JSON：[`evidence/http-verify-2026-12-05.json`](evidence/http-verify-2026-12-05.json)。原始浏览器响应：[`evidence/browser-agent-run-200.json`](evidence/browser-agent-run-200.json)、[`evidence/browser-tenant-denied-403.json`](evidence/browser-tenant-denied-403.json)。"
+    },
+    {
+      "comment": "明确指出测试边界与限制，如未接入真实系统、未验证真实 LLM 性能，体现了对测试范围的诚实边界和透明性。",
+      "evidence": "本轮验证的是合成数据上的课程系统，不是生产验收。测试替身只验证模型协议与异常分支；……公开后端未部署；公开版只验证静态降级能力。"
+    },
+    {
+      "comment": "在安全测试中明确覆盖了越权、注入、权限拒绝、身份缺失等场景，如‘无身份、跨组织、无复核权角色和空输入分别被拒绝’，符合负向测试要求。",
+      "evidence": "平台管理员、无身份、跨组织、无复核权角色和空输入分别被拒绝。"
+    }
+  ],
+  "summary": "报告结构清晰，覆盖关键安全边界，提供多维度证据，但部分异常场景缺乏具体输入输出，可复现性与测试设计深度仍有提升空间。",
+  "total": 83,
+  "unverified": [
+    "真实外部 LLM 的可用性、准确率、延迟和成本是否在测试中被模拟或协议层面监控，无法从报告中核实。",
+    "跨组织拒绝场景中具体的身份令牌或组织ID配置是否被实际构造并验证，无法从报告中确认。",
+    "前端页面中‘技术博客’部分的源码/证据链接是否真实存在，是否可访问，无法核实。"
+  ]
+}
+--- 上一轮结束 ---
+
+必须修复以下明确错误：
+1. strengths[0] 的 evidence 不是报告原文精确子串
+2. strengths[1] 的 evidence 不是报告原文精确子串
+3. strengths[2] 的 evidence 不是报告原文精确子串
+4. issues[1] 的 evidence 不是报告原文精确子串
+5. reproducibility=22 违反评分锚点：报告只写依赖通过镜像安装，没有具体依赖安装命令，也没有初始化步骤，因此该项必须不超过 20，并重新计算 total。
+
+请重新阅读报告并输出完整修正 JSON。所有 evidence 都必须是报告原文的单一连续子串，不得用省略号拼接不同段落，不得把不同列表项合成为一个引文。逐项复核 total。只保留最重要的 2 条优点和 2 条问题，评论与建议务必简洁。不要修改报告原文，也不要把合理意见反向改成迎合作者。

@@ -1,0 +1,41 @@
+{
+  "scope": "仅校验 AI 文档评审结构与引文，不代表测试执行或教师评分",
+  "results": [
+    {
+      "report_id": "ours",
+      "valid": false,
+      "reported_total": 72,
+      "calculated_total": 72,
+      "evidence_count": 8,
+      "errors": [
+        "strengths[0] 的 evidence 不是报告原文精确子串",
+        "strengths[1] 的 evidence 不是报告原文精确子串",
+        "strengths[2] 的 evidence 不是报告原文精确子串",
+        "strengths[3] 的 evidence 不是报告原文精确子串",
+        "issues[0] 的 evidence 不是报告原文精确子串",
+        "issues[1] 的 evidence 不是报告原文精确子串",
+        "issues[2] 的 evidence 不是报告原文精确子串",
+        "issues[3] 的 evidence 不是报告原文精确子串"
+      ]
+    },
+    {
+      "report_id": "peer",
+      "valid": false,
+      "reported_total": 77,
+      "calculated_total": 72,
+      "evidence_count": 8,
+      "errors": [
+        "total=77，分项求和=72",
+        "strengths[0] 的 evidence 不是报告原文精确子串",
+        "strengths[1] 的 evidence 不是报告原文精确子串",
+        "strengths[2] 的 evidence 不是报告原文精确子串",
+        "strengths[3] 的 evidence 不是报告原文精确子串",
+        "issues[0] 的 evidence 不是报告原文精确子串",
+        "issues[1] 的 evidence 不是报告原文精确子串",
+        "issues[2] 的 evidence 不是报告原文精确子串",
+        "issues[3] 的 evidence 不是报告原文精确子串"
+      ]
+    }
+  ],
+  "all_valid": false
+}

@@ -1,0 +1,15 @@
+{
+  "captured_at": "2026-12-05T16:36:51.571731+08:00",
+  "platform": "Windows-11-10.0.26100-SP0",
+  "native_machine": "ARM64",
+  "ollama_version": "0.40.21",
+  "api_base": "http://127.0.0.1:11434",
+  "model": "qwen2.5:1.5b",
+  "model_file_sha256": "6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e",
+  "inference_options": {
+    "temperature": 0,
+    "seed": 42,
+    "num_ctx": 8192
+  },
+  "cloud_inference": false
+}
