@@ -1,0 +1,8 @@
+{
+  "ok": false,
+  "data": null,
+  "error": {
+    "code": "TENANT_MISMATCH",
+    "msg": "请求组织与当前身份不一致，已阻止访问。"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "ok": true,
+  "health": {
+    "status": "up",
+    "environment": "course-demo",
+    "model_enabled": false,
+    "model_name": "deterministic-fallback",
+    "business_writes": 0,
+    "external_sends": 0
+  },
+  "run_id": "RUN-20261205075333737502",
+  "review_id": "REV-20261205075333744480",
+  "model_status": "not_configured",
+  "checks": [
+    "health",
+    "fts5_search",
+    "agent_run",
+    "human_approval",
+    "idempotency",
+    "tenant_denied",
+    "injection_blocked",
+    "audit"
+  ]
+}
