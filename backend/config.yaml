@@ -1,0 +1,22 @@
+app:
+  name: "风电巡检与运维协同智能体"
+  environment: "course-demo"
+server:
+  host: "127.0.0.1"
+  port: 8000
+cors:
+  # 仅允许本地课程前端；公开静态版默认不连接此后端。
+  origins:
+    - "http://localhost:3000"
+    - "http://127.0.0.1:3000"
+    - "http://localhost:7100"
+    - "http://127.0.0.1:7100"
+database:
+  url: "sqlite:///./wind_ops.db"
+model:
+  # enabled=false 时使用明确标注的规则降级，不冒充真实模型调用。
+  enabled: false
+  base_url: "http://127.0.0.1:11434/v1"
+  model: "qwen2.5:1.5b"
+  api_key_env: "WIND_OPS_MODEL_API_KEY"
+  timeout_seconds: 20
