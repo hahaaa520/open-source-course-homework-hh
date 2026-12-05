@@ -474,3 +474,55 @@ svg { flex-shrink: 0; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+/* 技术博客与真实服务端运行补充样式 */
+.history-note { padding: 0 16px 14px; }
+.tech-blog { max-width: 980px; margin: 0 auto; }
+.blog-hero { padding: clamp(28px, 6vw, 64px); color: #091018; background: #eef5f3; border-top: 5px solid var(--forest); }
+.blog-hero .eyebrow { color: #285b46; }
+.blog-hero h1 { max-width: 780px; font-size: clamp(32px, 5vw, 54px); line-height: 1.16; }
+.blog-hero > p { max-width: 740px; margin: 22px 0; color: #394744; font-size: 16px; line-height: 1.9; }
+.blog-meta { display: flex; flex-wrap: wrap; gap: 8px 22px; color: #52625e; font-family: var(--font-ui); font-size: 10px; }
+.blog-toc { position: sticky; top: 68px; z-index: 10; padding: 8px 16px; display: flex; flex-wrap: wrap; gap: 4px 22px; background: rgba(12, 18, 32, .97); border: 1px solid var(--border); }
+.blog-toc a { min-height: 40px; display: inline-flex; align-items: center; color: var(--text-soft); font-family: var(--font-ui); font-size: 10px; text-decoration: none; }
+.blog-toc a:hover { color: var(--cyan); }
+.tech-blog > section { padding: clamp(26px, 5vw, 48px); scroll-margin-top: 130px; background: rgba(12, 18, 32, .94); border-right: 1px solid var(--border); border-bottom: 1px solid var(--border); border-left: 1px solid var(--border); }
+.blog-section-number { display: block; margin-bottom: 13px; color: var(--cyan); font-family: var(--font-ui); font-size: 10px; letter-spacing: .12em; }
+.tech-blog section h2 { max-width: 760px; margin-bottom: 20px; font-size: clamp(23px, 3vw, 32px); }
+.tech-blog section > p { max-width: 780px; color: var(--text-soft); font-size: 15px; line-height: 1.95; }
+.tech-blog section > p code { padding: 2px 5px; color: var(--cyan); background: var(--surface-raised); }
+.tech-blog pre { padding: 20px; overflow-x: auto; color: #b7f7df; background: #060b12; border-left: 3px solid var(--mint); line-height: 1.8; }
+.tech-blog pre code { color: inherit; font-size: 12px; }
+.blog-architecture { margin: 24px 0; display: flex; align-items: stretch; gap: 10px; }
+.blog-architecture > div { min-width: 0; flex: 1; padding: 17px; background: var(--surface-raised); border: 1px solid var(--border-strong); }
+.blog-architecture > svg { align-self: center; color: var(--cyan); }
+.blog-architecture small, .blog-architecture strong, .blog-architecture span { display: block; }
+.blog-architecture small { color: var(--cyan); font-family: var(--font-ui); font-size: 8px; }
+.blog-architecture strong { margin: 6px 0; font-size: 13px; }
+.blog-architecture span { color: var(--muted); font-size: 10px; }
+.blog-callout { margin: 24px 0; padding: 18px; display: flex; gap: 13px; color: var(--mint); background: rgba(52, 211, 153, .06); border: 1px solid rgba(52, 211, 153, .28); }
+.blog-callout p { margin: 0; color: var(--text-soft); font-size: 13px; }
+.blog-facts { margin-top: 25px; display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid var(--border); }
+.blog-facts > div { padding: 20px; border-right: 1px solid var(--border); }
+.blog-facts > div:last-child { border-right: 0; }
+.blog-facts strong { display: block; color: var(--mint); font-family: var(--font-ui); font-size: 30px; }
+.blog-facts span { color: var(--muted); font-size: 11px; }
+.blog-links { margin-top: 26px; display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.blog-end { padding: 20px; display: flex; gap: 12px; color: var(--muted); border: 1px solid var(--border); border-top: 0; }
+.blog-end p { margin: 0; font-size: 11px; }
+
+@media (max-width: 760px) {
+  .blog-toc { top: 64px; gap: 0 14px; }
+  .blog-architecture { flex-direction: column; }
+  .blog-architecture > svg { transform: rotate(90deg); }
+  .blog-facts { grid-template-columns: 1fr; }
+  .blog-facts > div { border-right: 0; border-bottom: 1px solid var(--border); }
+  .blog-facts > div:last-child { border-bottom: 0; }
+  .tech-blog > section { padding: 26px 20px; }
+}
+
+@media (max-width: 760px) {
+  /* 小屏优先保留身份、说明和导航；恢复操作仍可在宽屏使用。 */
+  .topbar-actions > .icon-button[aria-label='恢复演示数据'] { display: none; }
+  .topbar-actions { flex-shrink: 0; }
+}

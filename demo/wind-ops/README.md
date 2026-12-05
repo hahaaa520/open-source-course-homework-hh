@@ -1,27 +1,43 @@
 # 风电巡检与运维协同 Demo
 
-公开访问：<https://vyys3x3odee6k.ok.kimi.link>
+- 公开访问：<https://vyys3x3odee6k.ok.kimi.link>
+- 技术博客：<https://vyys3x3odee6k.ok.kimi.link/#blog>
 
-这是“风电巡检与运维协同”课程项目的最新静态交互演示，使用 React、TypeScript 和 Vite。页面展示业务工作台、RAG 检索、Wiki 与知识图谱、Harness 场景运行、人工复核和权限管理。
+这是“风电巡检与运维协同”课程项目的前端，使用 React 19、TypeScript 和 Vite。页面展示业务工作台、RAG 检索、Wiki 与知识图谱、Harness 场景运行、人工复核、权限管理和工程博客。
+
+## 两种运行模式
+
+### 公开静态降级
+
+默认构建不配置 API，使用合成数据和浏览器内确定性模拟，明确标注“静态演示”。不会访问访客电脑上的 localhost，不声称具备在线后端或真实模型能力。
+
+### 本地 FastAPI 联调
+
+配置 `VITE_API_BASE_URL=http://127.0.0.1:8000` 后，知识检索调用服务端 SQLite FTS5，Harness 使用 FastAPI 返回的真实 `run_id/status/trace/model_status`，复核决定持久化到本地 SQLite。403、401 等错误直接显示，不包装成成功。
 
 ## 边界
 
 - 全部数据均为合成课程内容，不对应真实客户或设备。
-- 没有 FastAPI 生产后端，不连接真实 SCADA、EAM、模型服务或客户数据库。
-- RAG、Harness、权限检查和运行结果均为浏览器内的确定性模拟，不代表真实模型质量或生产验收。
-- 新增复核任务、运行记录和身份修改只保存到当前浏览器的 `localStorage`，不会跨设备同步。
-- 不提供设备控制、正式工单写入或自动外发能力。
+- 不连接真实 SCADA、EAM 或客户数据库，不控制设备。
+- Wiki、知识图谱和账号管理仍属于界面演示；服务端核心业务包括检索、Harness、复核和审计。
+- 默认未配置外部模型；测试替身通过不等于真实大模型已验证。
+- 不提供正式工单写入或自动外发能力。
 
 ## 本地运行
 
-建议使用 Node.js 20.19+ 或 22.12+。
+建议使用 Node.js 20.19+ 或 22.12+；本次整改使用 Node.js 24 验证。
 
 ```bash
 npm ci
-npm run dev -- --host 0.0.0.0
+npm run dev -- --host 0.0.0.0 --port 7100
 ```
 
-开发服务器默认端口为 3000；可通过 `-- --port 7100` 指定其他端口。
+如需联调，先按 `../../backend/README.md` 启动后端，再执行：
+
+```bash
+cp .env.example .env.local
+npm run dev -- --host 0.0.0.0 --port 7100
+```
 
 ## 构建与检查
 
@@ -31,20 +47,24 @@ npm run build
 npm run preview
 ```
 
+公开部署使用未设置 `VITE_API_BASE_URL` 的 `dist/`。
+
 ## 主要文件
 
 ```text
 wind-ops/
 ├── public/favicon.svg
 ├── src/
-│   ├── App.tsx          # 页面、交互、人工复核与权限演示
+│   ├── App.tsx          # 页面、交互、Harness 与技术博客
+│   ├── api.ts           # FastAPI 客户端与统一错误处理
 │   ├── App.css          # 响应式样式
 │   ├── demoData.ts      # 合成数据与类型
 │   ├── index.css        # 全局基础样式
 │   └── main.tsx         # React 入口
+├── .env.example
 ├── index.html
 ├── package.json
 └── vite.config.ts
 ```
 
-完整设计约束见 `../../docs/风电巡检与运维协同-技术方案.md`，训练核验范围见 `../../docs/风电巡检与运维协同-训练成果与核验记录.md`。
+完整设计约束见 `../../docs/风电巡检与运维协同-技术方案.md`，测试范围见 `../../docs/测试工具使用报告.md`。
