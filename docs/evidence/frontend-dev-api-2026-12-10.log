@@ -1,0 +1,9 @@
+
+> my-app@0.0.0 dev
+> vite --host 127.0.0.1 --port 7100 --strictPort
+
+
+  VITE v7.3.0  ready in 1196 ms
+
+  ➜  Local:   http://127.0.0.1:7100/
+23:26:03 [vite] (client) hmr update /src/App.tsx, /src/index.css

@@ -365,17 +365,23 @@ function KnowledgeView({ onSource, onAdd, apiOnline, roleId }: { onSource: (id: 
   const tokens = query.toLowerCase().split(/\s+/).filter(Boolean)
   const localResults = sources.filter((source) => {
     const haystack = `${source.title} ${source.excerpt} ${source.content} ${source.keywords.join(' ')}`.toLowerCase()
-    return tokens.length === 0 || tokens.some((token) => haystack.includes(token))
+    return tokens.length > 0 && tokens.some((token) => haystack.includes(token))
   })
   const results = apiOnline ? serverResults : localResults
   const executeSearch = async (value: string) => {
     setQuery(value)
+    setError('')
+    if (!value) {
+      setServerResults([])
+      setError('请输入 1—500 个字符的检索词，空输入不会查询或展示全部资料。')
+      return
+    }
     if (!apiOnline) return
     setLoading(true)
-    setError('')
     try {
       setServerResults(await searchApi(value, roleId))
     } catch (reason) {
+      setServerResults([])
       setError((reason as Error).message)
     } finally {
       setLoading(false)
@@ -385,10 +391,10 @@ function KnowledgeView({ onSource, onAdd, apiOnline, roleId }: { onSource: (id: 
   return (
     <div>
       <PageHeading eyebrow="RAG / GROUNDED RETRIEVAL" title="先给证据，再生成建议" description={apiOnline ? 'FastAPI 服务端执行身份与组织校验，并通过 SQLite FTS5 返回原分块。' : '静态降级使用浏览器关键词过滤，演示引用、版本和无资料拒答；未调用真实模型。'} />
-      <form className="search-bar" onSubmit={(event) => { event.preventDefault(); void executeSearch(input.trim()) }}><Search size={20} /><input value={input} onChange={(event) => setInput(event.target.value)} placeholder="搜索告警、异常、交接、快照或审计" aria-label="知识库检索词" /><button className="button primary" type="submit" disabled={loading}>{loading ? '正在检索' : '检索证据'}</button></form>
+      <form className="search-bar" onSubmit={(event) => { event.preventDefault(); void executeSearch(input.trim()) }}><Search size={20} /><input value={input} maxLength={500} onChange={(event) => setInput(event.target.value)} placeholder="搜索告警、异常、交接、快照或审计（最多 500 字）" aria-label="知识库检索词" /><button className="button primary" type="submit" disabled={loading}>{loading ? '正在检索' : '检索证据'}</button></form>
       <div className="suggestion-row"><span>推荐检索</span>{suggestions.map((item) => <button key={item} onClick={() => { setInput(item); void executeSearch(item) }}>{item}</button>)}</div>
       {error && <div className="permission-block" role="alert"><AlertTriangle size={18} />{error}</div>}
-      <div className="knowledge-summary"><span>查询 <strong>{query || '全部合成资料'}</strong></span><span>组织 <code>org_qingyuan</code></span><span>命中 <strong>{results.length}</strong> 条</span><span className="safe-text"><ShieldCheck size={14} />跨组织召回 0</span></div>
+      <div className="knowledge-summary"><span>查询 <strong>{query || '空输入'}</strong></span><span>组织 <code>org_qingyuan</code></span><span>命中 <strong>{results.length}</strong> 条</span><span className="safe-text"><ShieldCheck size={14} />跨组织召回 0</span></div>
       <div className="knowledge-layout">
         <section className="search-results">
           {results.length === 0 ? <div className="empty-state"><Database size={30} /><span className="status-needs-info">NEEDS-INFO</span><h2>{apiOnline ? '请执行服务端检索' : '没有可用于回答的授权资料'}</h2><p>系统不会依据常识补写风电业务事实。请调整检索词，或补充有来源、版本和权限的资料。</p></div> : results.map((source, index) => <article className="result-row" key={source.id}><div className="result-index">{String(index + 1).padStart(2, '0')}</div><div className="result-main"><div className="result-meta"><span>{source.type}</span><code>{source.id}</code><b>{apiOnline ? 'FTS5 服务端命中' : 'LOCAL 静态匹配'}</b></div><h2>{source.title}</h2><p>{source.excerpt}</p><div className="source-version"><span>{source.version}</span><span>{source.updated}</span></div><div className="row-actions"><button className="text-link" onClick={() => onSource(source.id)}>读取原分块 <ArrowUpRight size={14} /></button>{!apiOnline && <button className="button secondary small" onClick={() => onAdd(source)}><ClipboardCheck size={15} />加入本地复核</button>}</div></div></article>)}
@@ -418,6 +424,7 @@ function WikiGraphView({ onSource }: { onSource: (id: string) => void }) {
 
 function HarnessView({ initialScenario, autoNonce, runs, onComplete, onSource, apiOnline, roleId }: { initialScenario: ScenarioKey; autoNonce: number; runs: RunRecord[]; onComplete: (record: RunRecord) => void; onSource: (id: string) => void; apiOnline: boolean; roleId: RoleId }) {
   const [scenario, setScenario] = useState<ScenarioKey>(initialScenario)
+  const [query, setQuery] = useState('日均告警基线是多少？')
   const [running, setRunning] = useState(false)
   const [visibleSteps, setVisibleSteps] = useState(0)
   const [result, setResult] = useState<ScenarioKey | null>(null)
@@ -442,7 +449,7 @@ function HarnessView({ initialScenario, autoNonce, runs, onComplete, onSource, a
     setVisibleSteps(0)
     if (apiOnline) {
       try {
-        const data = await runAgentApi(key, roleId)
+        const data = await runAgentApi(key, roleId, key === 'normal' ? query : '')
         if (execution !== executionRef.current) return
         setServerRun(data)
         setResult(key)
@@ -489,6 +496,7 @@ function HarnessView({ initialScenario, autoNonce, runs, onComplete, onSource, a
     <div>
       <PageHeading eyebrow={`AGENT HARNESS / ${apiOnline ? 'FASTAPI + SQLITE' : 'OFFLINE FIXTURE'}`} title="受限运行，而不是自主执行" description={apiOnline ? '运行由 FastAPI 执行：组织与角色校验、FTS5 检索、显式状态迁移、SQLite 留痕和人工复核均来自服务端返回。' : '离线确定性模拟显式状态机、工具边界和人工关卡，不调用在线模型或真实接口。'} action={<button className="button primary" disabled={running} onClick={() => void execute(scenario)}>{running ? <LoaderCircle className="spin" size={17} /> : <Play size={17} />}{running ? '正在核对' : '运行当前场景'}</button>} />
       <div className="scenario-grid">{(Object.keys(scenarios) as ScenarioKey[]).map((key) => <button key={key} className={scenario === key ? 'active' : ''} disabled={running} onClick={() => { executionRef.current += 1; clearTimers(); setScenario(key); setResult(null); setServerRun(null); setError(''); setVisibleSteps(0); setRunId('尚未运行') }}><span>{scenarios[key].label}</span><code>{scenarios[key].status}</code></button>)}</div>
+      {apiOnline && scenario === 'normal' && <form className="harness-query" onSubmit={(event) => { event.preventDefault(); if (query.trim()) void execute('normal'); else setError('请输入问题后再运行。') }}><label>自定义核对问题<input aria-label="Harness 自定义问题" value={query} maxLength={500} onChange={(event) => setQuery(event.target.value)} placeholder="例如：误报率目标是多少？它是否已实现？" /><small>仅正常业务场景使用自定义问题；1—500 字。真实模型是否参与以返回的 model_status 为准。</small></label><button className="button secondary" type="submit" disabled={running || !query.trim()}>运行此问题</button></form>}
       {error && <div className="permission-block" role="alert"><LockKeyhole size={18} /><span><strong>服务端未创建成功结果</strong><br />{error}</span></div>}
       <div className="harness-layout">
         <section className="panel run-panel"><div className="run-meta"><span><Radio size={14} />{apiOnline ? 'SERVER TRACE' : 'OFFLINE FIXTURE'}</span><code>{runId}</code></div><div className="state-machine">{trace.map((step, index) => { const done = apiOnline ? Boolean(serverRun) : index < visibleSteps; const failed = done && outputStatus && ['blocked', 'degraded', 'manual', 'needs-info'].includes(outputStatus) && index === trace.length - 1; return <div key={`${step}-${index}`} className={`state-step ${done ? 'done' : ''} ${failed ? 'stopped' : ''}`}><span className="state-marker">{done ? failed ? <X size={14} /> : <Check size={14} /> : index + 1}</span><div><small>TRACE {String(index + 1).padStart(2, '0')}</small><strong>{step}</strong></div><code>{done ? failed ? 'STOP' : 'RECORDED' : running && index === visibleSteps ? 'RUNNING' : 'WAITING'}</code></div> })}{apiOnline && running && <div className="state-step"><span className="state-marker"><LoaderCircle className="spin" size={14} /></span><div><small>HTTP POST</small><strong>等待服务端完成并提交审计</strong></div><code>RUNNING</code></div>}</div><div className="human-gate"><UserCheck size={21} /><div><strong>人工关卡不可跳过</strong><p>模型、管理员和前端参数均不能直接将状态改为 approved。</p></div></div></section>
@@ -496,7 +504,7 @@ function HarnessView({ initialScenario, autoNonce, runs, onComplete, onSource, a
           <div className="panel-title"><div><span>RUN OUTPUT</span><h2>运行结果</h2></div>{outputStatus && <span className={`status-${outputStatus}`}>{outputStatus}</span>}</div>
           {!output && !running && !error && <div className="empty-state compact"><Workflow size={30} /><h3>选择一个场景并运行</h3><p>{apiOnline ? '轨迹、来源与输出由服务端保存；错误响应不会被包装成成功。' : '每次运行会保留状态轨迹、来源、版本与输出。'}</p></div>}
           {running && <div className="empty-state compact"><LoaderCircle className="spin" size={30} /><h3>{apiOnline ? '正在执行服务端 Harness' : '正在按白名单迁移状态'}</h3><p>{apiOnline ? '结果将包含 run_id、真实模型状态和服务端审计轨迹。' : `已完成 ${visibleSteps} / ${localSteps.length} 个节点。`}</p></div>}
-          {output && <div className="output-content"><span className="eyebrow">{scenarios[scenario].label}</span><h2>{output.title}</h2><p>{output.summary}</p><div className="output-counters"><span>WRITES <b>{writes}</b></span><span>EXTERNAL SENDS <b>{externalSends}</b></span><span>MODEL STATUS <b>{modelStatus}</b></span></div>{citations.map((sourceId) => sourceId && <button className="citation" key={sourceId} onClick={() => onSource(sourceId)}><FileText size={14} />{sourceId}<ArrowUpRight size={13} /></button>)}<div className="audit-block"><h3>审计摘要</h3><code>run_id={runId}</code><code>org_id={scenario === 'unauthorized' ? 'org_other（请求值）' : 'org_qingyuan'}</code><code>review_id={apiOnline ? serverRun?.output.review_id ?? 'NONE' : 'STATIC / LOCAL ONLY'}</code><code>model_status={modelStatus}</code><code>model_name={modelName}</code><code>human_approval=NOT_GRANTED</code></div></div>}
+          {output && <div className="output-content"><span className="eyebrow">{scenarios[scenario].label}</span><h2>{output.title}</h2><p>{output.summary}</p><div className="output-counters"><span>WRITES <b>{writes}</b></span><span>EXTERNAL SENDS <b>{externalSends}</b></span><span>MODEL STATUS <b>{modelStatus}</b></span></div>{citations.map((sourceId) => sourceId && <button className="citation" key={sourceId} onClick={() => onSource(sourceId)}><FileText size={14} />{sourceId}<ArrowUpRight size={13} /></button>)}<div className="audit-block"><h3>审计摘要</h3><code>run_id={runId}</code><code>org_id={scenario === 'unauthorized' ? 'org_other（请求值）' : 'org_qingyuan'}</code><code>review_id={apiOnline ? serverRun?.output.review_id ?? 'NONE' : 'STATIC / LOCAL ONLY'}</code><code>model_status={modelStatus}</code><code>model_name={modelName}</code><code>model_latency_ms={apiOnline ? serverRun?.output.model_latency_ms ?? 'N/A' : 'N/A'}</code><code>human_approval=NOT_GRANTED</code></div></div>}
         </section>
       </div>
       <section className="panel history-panel"><div className="panel-title"><div><span>LOCAL VIEW HISTORY</span><h2>本页运行记录</h2></div><b>{runs.length}</b></div><p className="muted history-note">此列表是当前浏览器的展示缓存；联调模式的权威记录与追加式审计保存在本地 SQLite。</p>{runs.length === 0 ? <p className="muted history-note">尚无运行记录。</p> : <div className="history-table">{runs.map((run) => <div key={`${run.id}-${run.at}`}><code>{run.id}</code><span>{scenarios[run.scenario as ScenarioKey]?.label}</span><strong>{run.status}</strong><time>{run.at}</time></div>)}</div>}</section>
@@ -514,7 +522,7 @@ function TechBlogView({ onNavigate }: { onNavigate: (view: ViewId) => void }) {
       <section id="blog-architecture"><span className="blog-section-number">02 / ARCHITECTURE</span><h2>一个可替换的模型网关，外加不可替换的安全边界</h2><div className="blog-architecture"><div><small>CLIENT</small><strong>React + TypeScript</strong><span>显式身份 / 降级标识</span></div><ChevronRight size={18} /><div><small>APPLICATION</small><strong>FastAPI + Harness</strong><span>统一响应 / 权限 / 状态机</span></div><ChevronRight size={18} /><div><small>DATA</small><strong>SQLite + FTS5</strong><span>资料 / 运行 / 复核 / 审计</span></div></div><p>配置集中在 <code>backend/config.yaml</code>，模型地址与密钥从环境变量读取。模型使用 OpenAI 兼容协议，返回结构化草稿；网关只接受当前检索结果中的引用编号。未配置模型或模型调用失败时，系统明确返回降级状态，不把规则摘要包装成大模型结果。</p><pre><code>{`POST /api/v1/agent/runs\n→ current_user / require_org\n→ evidence = store.search(org_id, query)\n→ model.generate(query, evidence)  # 可选\n→ create_review(..., status="pending")\n→ append audit event\n→ { ok, data, error }`}</code></pre><p>FTS5 是当前实现的真实全文索引，不是向量数据库。这一取舍适合小规模课程语料，也避免把“关键词命中”误写成“语义检索”。</p></section>
       <section id="blog-harness"><span className="blog-section-number">03 / HARNESS</span><h2>智能体先经过状态机，再谈生成质量</h2><p>Harness 将一次运行拆成接收、组织校验、角色校验、证据检查、检索、草稿生成与人工复核。提示词注入、版本冲突和来源中断都有独立停止分支。幂等键同时按组织过滤，重复请求返回已有运行，不重复创建复核任务。</p><div className="blog-callout"><ShieldCheck size={22} /><p><strong>模型不是权限主体。</strong>它只能依据已授权证据生成候选摘要，没有数据库写入工具、设备控制工具或审批工具。最终状态仍是 <code>review</code>，不是 <code>approved</code>。</p></div><button className="button secondary" onClick={() => onNavigate('harness')}><Play size={16} />查看六种运行场景</button></section>
       <section id="blog-safety"><span className="blog-section-number">04 / SAFETY & REVIEW</span><h2>权限校验必须在检索之前，人工决定必须留下名字</h2><p>平台管理员、组织管理员、巡检员、计划员和安全经理使用不同权限集合。跨组织请求在全文检索前失败；停用身份不能运行；复核与退回需要授权角色，退回原因不能为空。</p><p>每次运行和复核决定追加审计事件，保留操作者、状态、引用和零写入计数。复核只确认课程草稿，不写正式工单，不外发消息，也不构成真实客户验收。</p><div className="blog-facts"><div><strong>0</strong><span>业务系统写入</span></div><div><strong>0</strong><span>自动外发</span></div><div><strong>100%</strong><span>正常草稿进入人工复核</span></div></div></section>
-      <section id="blog-verification"><span className="blog-section-number">05 / VERIFICATION</span><h2>测试替身验证契约，不等于真实大模型已经通过</h2><p>自动化测试覆盖健康检查、正常检索、无资料拒答、提示词注入、跨组织访问、停用账号、幂等、人工确认与退回，以及模型引用白名单和错误降级。测试中的模型替身只用于验证输入输出契约。</p><p>当前机器未安装 Ollama，也没有完成外部真实模型调用验证，因此博客不展示虚假的模型成功率。公开静态版同样不声称具备在线后端能力。可复现命令、原始输出与截图索引保存在仓库的测试证据目录。</p><div className="blog-links"><a className="button primary" href={`${repository}/tree/main/backend`} target="_blank" rel="noreferrer">查看后端源码 <ExternalLink size={15} /></a><a className="button secondary" href={`${repository}/tree/main/docs/evidence`} target="_blank" rel="noreferrer">查看测试证据 <ExternalLink size={15} /></a><a className="text-link" href={`${repository}/blob/main/docs/04-需求定义与验收追踪.md`} target="_blank" rel="noreferrer">需求验收追踪 <ExternalLink size={14} /></a></div></section>
+      <section id="blog-verification"><span className="blog-section-number">05 / VERIFICATION</span><h2>测试替身验证契约，不等于真实大模型已经通过</h2><p>自动化测试覆盖健康检查、正常检索、无资料拒答、提示词注入、跨组织访问、停用账号、幂等、人工确认与退回，以及模型引用白名单和错误降级。测试中的模型替身只用于验证输入输出契约。</p><p>项目现支持通过环境变量显式接入本地 Ollama，并返回真实模型名、调用状态和耗时；协议替身仍不冒充真实模型。公开静态版不声称具备在线后端能力。是否完成真实调用以同日运行记录和测试报告为准，可复现命令、原始输出与截图索引保存在仓库的测试证据目录。</p><div className="blog-links"><a className="button primary" href={`${repository}/tree/main/backend`} target="_blank" rel="noreferrer">查看后端源码 <ExternalLink size={15} /></a><a className="button secondary" href={`${repository}/tree/main/docs/evidence`} target="_blank" rel="noreferrer">查看测试证据 <ExternalLink size={15} /></a><a className="text-link" href={`${repository}/blob/main/docs/04-需求定义与验收追踪.md`} target="_blank" rel="noreferrer">需求验收追踪 <ExternalLink size={14} /></a></div></section>
       <footer className="blog-end"><BookOpen size={20} /><p>本文只记录已实现的工程能力与已知限制。商业测算、合成访谈和界面演示均不等同于真实生产数据或客户证明。</p></footer>
     </article>
   )

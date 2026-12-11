@@ -1,0 +1,46 @@
+INFO:     Started server process [29692]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
+INFO:     127.0.0.1:50690 - "GET /api/v1/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50690 - "GET /docs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50690 - "GET /api/v1/knowledge/search?q=%E5%8F%B0%E9%A3%8E%20%E5%A4%B1%E8%81%94&org_id=org_qingyuan HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50690 - "GET /api/v1/knowledge/search?q=&org_id=org_qingyuan HTTP/1.1" 422 Unprocessable Entity
+INFO:     127.0.0.1:50690 - "POST /api/v1/agent/runs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50690 - "POST /api/v1/agent/runs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50690 - "POST /api/v1/agent/runs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50690 - "POST /api/v1/agent/runs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50690 - "POST /api/v1/reviews/REV-20261210151705094979/approve HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50690 - "POST /api/v1/reviews/REV-20261210151707333668/reject HTTP/1.1" 400 Bad Request
+INFO:     127.0.0.1:50690 - "POST /api/v1/agent/runs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50690 - "POST /api/v1/agent/runs HTTP/1.1" 422 Unprocessable Entity
+INFO:     127.0.0.1:50690 - "POST /api/v1/agent/runs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50690 - "POST /api/v1/agent/runs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50690 - "POST /api/v1/agent/runs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50690 - "POST /api/v1/agent/runs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50690 - "GET /api/v1/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50690 - "GET /api/v1/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50690 - "GET /api/v1/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50690 - "GET /api/v1/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50690 - "GET /api/v1/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50690 - "GET /api/v1/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50690 - "GET /api/v1/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50690 - "GET /api/v1/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50690 - "GET /api/v1/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50690 - "GET /api/v1/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51100 - "GET /api/v1/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51100 - "GET /api/v1/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51100 - "OPTIONS /api/v1/reviews HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51100 - "GET /api/v1/reviews HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51100 - "GET /api/v1/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51230 - "GET /api/v1/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51230 - "GET /api/v1/reviews HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64927 - "OPTIONS /api/v1/agent/runs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64927 - "OPTIONS /api/v1/agent/runs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64927 - "POST /api/v1/agent/runs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64927 - "GET /api/v1/reviews HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61395 - "POST /api/v1/agent/runs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58460 - "POST /api/v1/agent/runs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58460 - "GET /api/v1/reviews HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54718 - "OPTIONS /api/v1/knowledge/search?q=%E5%8F%B0%E9%A3%8E%20%E5%A4%B1%E8%81%94&org_id=org_qingyuan HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54718 - "GET /api/v1/knowledge/search?q=%E5%8F%B0%E9%A3%8E%20%E5%A4%B1%E8%81%94&org_id=org_qingyuan HTTP/1.1" 200 OK

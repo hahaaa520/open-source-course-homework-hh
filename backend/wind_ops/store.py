@@ -14,8 +14,11 @@ def utc_now() -> str:
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
 
+GENERIC_SEARCH_TOKENS = frozenset({"无关", "内容", "多少", "什么", "是否", "实现", "资料"})
+
+
 def search_tokens(value: str) -> list[str]:
-    """把中英文转换成检索词；中文采用二元切分以适配 SQLite 默认分词器。"""
+    """把中英文转换成检索词；过滤通用二元词，避免无关问题误命中业务资料。"""
 
     tokens: list[str] = []
     for part in re.findall(r"[\u4e00-\u9fff]+|[a-z0-9_-]+", value.lower()):
@@ -24,7 +27,8 @@ def search_tokens(value: str) -> list[str]:
         elif len(part) == 1:
             tokens.append(part)
         else:
-            tokens.extend(part[index:index + 2] for index in range(len(part) - 1))
+            # “无关内容”不能仅凭“无关”命中审计资料；业务词仍保留 OR 检索，避免自然问题召回不足。
+            tokens.extend(part[index:index + 2] for index in range(len(part) - 1) if part[index:index + 2] not in GENERIC_SEARCH_TOKENS)
     return list(dict.fromkeys(tokens))
 
 

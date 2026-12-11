@@ -30,6 +30,9 @@ def test_openai_compatible_http_request_and_json_response():
         payload = json.loads(request.content)
         assert payload["model"] == "test-model"
         assert payload["response_format"] == {"type": "json_object"}
+        system_prompt = payload["messages"][0]["content"]
+        assert "目标值不是实际值" in system_prompt
+        assert "资料未说明是否已实现" in system_prompt
         content = json.dumps({"summary": "带引用的草稿", "citations": ["energy-inspection-f00"]})
         return httpx.Response(200, json={"choices": [{"message": {"content": content}}]})
 

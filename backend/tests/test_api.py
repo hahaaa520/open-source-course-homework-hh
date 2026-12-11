@@ -47,6 +47,19 @@ def test_health_and_real_fts5_search(client):
     assert client.get("/api/v1/documents/other-org-secret", headers={"X-User-Id": "inspector"}).status_code == 404
 
 
+def test_generic_irrelevant_query_does_not_retrieve_business_document(client):
+    """通用词不得造成误检索，同时保留包含业务词的自然问题召回。"""
+
+    irrelevant = client.get("/api/v1/knowledge/search", params={"q": "🙂🙂🙂 无关内容", "org_id": "org_qingyuan"}, headers={"X-User-Id": "inspector"})
+    assert irrelevant.status_code == 200
+    assert irrelevant.json()["data"]["results"] == []
+    response = client.post("/api/v1/agent/runs", json=run_payload(query="🙂🙂🙂 无关内容", idempotency_key="test-irrelevant"), headers={"X-User-Id": "inspector"})
+    assert response.json()["data"]["status"] == "needs-info"
+    assert response.json()["data"]["model_status"] == "not_called"
+    natural = client.get("/api/v1/knowledge/search", params={"q": "日均告警基线是多少？", "org_id": "org_qingyuan"}, headers={"X-User-Id": "inspector"})
+    assert any(item["id"] == "energy-inspection-f00" for item in natural.json()["data"]["results"])
+
+
 def test_agent_closed_loop_and_audit(client):
     """正常路径应完成检索、模型协议、待复核、人工批准与审计闭环。"""
 
@@ -55,6 +68,8 @@ def test_agent_closed_loop_and_audit(client):
     run = response.json()["data"]
     assert run["status"] == "review"
     assert run["model_status"] == "success"
+    assert isinstance(run["output"]["model_latency_ms"], (int, float))
+    assert run["output"]["model_latency_ms"] >= 0
     assert "llm_draft_generated" in run["trace"]
     review_id = run["output"]["review_id"]
     assert client.get("/api/v1/reviews", headers={"X-User-Id": "inspector"}).json()["data"][0]["status"] == "pending"

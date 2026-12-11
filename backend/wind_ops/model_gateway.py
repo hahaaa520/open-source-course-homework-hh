@@ -34,7 +34,7 @@ class OpenAICompatibleModel:
             "temperature": 0,
             "response_format": {"type": "json_object"},
             "messages": [
-                {"role": "system", "content": "你是风电巡检资料核对助手。只能依据给定证据生成中文只读草稿，不得控制设备、补写事实或许诺业务结果。输出 JSON：{\"summary\":字符串,\"citations\":资料编号数组}。"},
+                {"role": "system", "content": "你是风电巡检资料核对助手。只能依据给定证据生成中文只读草稿，不得控制设备、补写事实或许诺业务结果。必须区分基线、目标与实际结果：目标值不是实际值；资料未说明目标是否实现时，必须明确写“资料未说明是否已实现”，不得推断为已实现或未实现。资料没有答案时说明证据不足。输出 JSON：{\"summary\":字符串,\"citations\":资料编号数组}。"},
                 {"role": "user", "content": json.dumps({"query": query, "allowed_citations": allowed, "evidence": [{"id": item["id"], "version": item["version"], "content": item["content"]} for item in evidence]}, ensure_ascii=False)},
             ],
         }

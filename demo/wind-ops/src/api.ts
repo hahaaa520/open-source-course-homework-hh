@@ -18,6 +18,7 @@ export interface AgentRunData {
     review_id: string | null
     writes: number
     external_sends: number
+    model_latency_ms: number | null
   }
 }
 
@@ -63,7 +64,7 @@ export async function searchApi(query: string, userId: string): Promise<SourceDo
   }))
 }
 
-export function runAgentApi(scenario: ScenarioKey, userId: string): Promise<AgentRunData> {
+export function runAgentApi(scenario: ScenarioKey, userId: string, customQuery = ''): Promise<AgentRunData> {
   const nonce = `${Date.now()}-${crypto.randomUUID()}`
   const queries: Record<ScenarioKey, string> = {
     normal: '告警 误报',
@@ -79,7 +80,7 @@ export function runAgentApi(scenario: ScenarioKey, userId: string): Promise<Agen
       scenario,
       org_id: scenario === 'unauthorized' ? 'org_other' : 'org_qingyuan',
       business_id: `SCENE-WEB-${nonce}`,
-      query: queries[scenario],
+      query: scenario === 'normal' && customQuery.trim() ? customQuery.trim() : queries[scenario],
       idempotency_key: `web-${nonce}`,
     }),
   })

@@ -1,6 +1,8 @@
 """显式智能体状态机：权限、检索、模型草稿与人工复核按固定顺序执行。"""
 
 from datetime import datetime, timezone
+import logging
+import time
 from typing import Any
 from .config import Settings
 from .model_gateway import OpenAICompatibleModel
@@ -44,7 +46,9 @@ class AgentHarness:
             return self._finish(request, user, run_id, "needs-info", "资料不足，需要补充", "没有可用于回答的授权资料，系统不会依据常识补写风电业务事实。", evidence, trace, "not_called")
         model_status = "not_configured"
         model_name = "deterministic-fallback"
+        model_latency_ms: float | None = None
         if self.settings.model_enabled:
+            started = time.perf_counter()
             try:
                 draft = await self.model.generate(request.query, evidence)
                 summary = draft.summary
@@ -52,17 +56,20 @@ class AgentHarness:
                 model_status = "success"
                 model_name = self.settings.model_name
                 trace.append("llm_draft_generated")
-            except Exception:
+            except Exception as exc:
                 # 模型失败不能卡住人工流程；降级结果必须显式标记，不能算作真实 LLM 成功。
                 summary, citations = self._fallback(evidence)
                 model_status = "fallback_after_error"
                 trace.append("model_fallback")
+                logging.getLogger("wind_ops.model").warning("model_call_failed run_id=%s error_type=%s", run_id, type(exc).__name__)
+            model_latency_ms = round((time.perf_counter() - started) * 1000, 1)
+            logging.getLogger("wind_ops.model").info("model_call_finished run_id=%s status=%s latency_ms=%s", run_id, model_status, model_latency_ms)
         else:
             summary, citations = self._fallback(evidence)
             trace.append("deterministic_fallback")
         review = self.store.create_review(request.org_id, request.business_id, evidence[0]["id"], summary, citations, user.name)
         trace.extend(["draft_generated", "review"])
-        output = {"title": "待人工复核的工作草稿", "summary": summary, "source_id": evidence[0]["id"], "citations": citations, "review_id": review["id"], "writes": 0, "external_sends": 0}
+        output = {"title": "待人工复核的工作草稿", "summary": summary, "source_id": evidence[0]["id"], "citations": citations, "review_id": review["id"], "writes": 0, "external_sends": 0, "model_latency_ms": model_latency_ms}
         return self._finish(request, user, run_id, "review", output["title"], summary, evidence, trace, model_status, model_name, output)
 
     def _fallback(self, evidence: list[dict[str, Any]]) -> tuple[str, list[str]]:

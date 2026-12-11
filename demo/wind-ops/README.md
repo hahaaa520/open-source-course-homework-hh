@@ -15,6 +15,8 @@
 
 配置 `VITE_API_BASE_URL=http://127.0.0.1:8000` 后，知识检索调用服务端 SQLite FTS5，Harness 使用 FastAPI 返回的真实 `run_id/status/trace/model_status`，复核决定持久化到本地 SQLite。403、401 等错误直接显示，不包装成成功。
 
+正常业务场景支持输入 1—500 字的自定义问题，便于比较不同问法的模型输出。按 `../../backend/README.md` 显式启用 Ollama 后，页面还显示真实模型名和 `model_latency_ms`；未启用时仍明确显示规则降级。空检索会直接提示，不再展示全部资料。
+
 ## 边界
 
 - 全部数据均为合成课程内容，不对应真实客户或设备。

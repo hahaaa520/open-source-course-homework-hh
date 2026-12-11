@@ -246,6 +246,11 @@ svg { flex-shrink: 0; }
 .scenario-grid button.active { color: var(--cyan); background: var(--surface-active); box-shadow: inset 0 -2px var(--cyan); }
 .scenario-grid span { display: block; font-size: 11px; }
 .scenario-grid code { display: block; margin-top: 3px; color: inherit; font-size: 9px; }
+.harness-query { margin: -4px 0 16px; padding: 12px 14px; display: flex; align-items: end; gap: 12px; background: var(--surface); border: 1px solid var(--border); }
+.harness-query label { min-width: 0; flex: 1; display: grid; gap: 6px; color: var(--text-soft); font-size: 11px; }
+.harness-query input { width: 100%; min-height: 42px; padding: 9px 11px; color: var(--text); background: var(--surface-raised); border: 1px solid var(--border-strong); outline: none; }
+.harness-query input:focus { border-color: var(--cyan); }
+.harness-query small { color: var(--muted); font-size: 10px; }
 .harness-layout { display: grid; grid-template-columns: minmax(360px, 1fr) minmax(340px, .9fr); gap: 18px; }
 .run-meta { min-height: 55px; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--border); }
 .run-meta > span { display: inline-flex; align-items: center; gap: 6px; color: var(--mint); font-family: var(--font-ui); font-size: 9px; }
@@ -440,6 +445,7 @@ svg { flex-shrink: 0; }
   .scenario-grid button:nth-child(3) { border-right: 1px solid var(--border); }
   .scenario-grid button:nth-child(even) { border-right: 0; }
   .scenario-grid button:nth-child(-n+4) { border-bottom: 1px solid var(--border); }
+  .harness-query { align-items: stretch; flex-direction: column; }
   .state-step > code { font-size: 7px; }
   .run-meta { align-items: flex-start; flex-direction: column; }
   .history-table > div { grid-template-columns: 1fr 1fr; }
