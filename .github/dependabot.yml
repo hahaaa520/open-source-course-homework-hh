@@ -1,0 +1,26 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /demo/wind-ops
+    schedule:
+      interval: weekly
+      day: monday
+      time: '09:17'
+      timezone: Asia/Shanghai
+    open-pull-requests-limit: 5
+  - package-ecosystem: pip
+    directory: /backend
+    schedule:
+      interval: weekly
+      day: monday
+      time: '09:23'
+      timezone: Asia/Shanghai
+    open-pull-requests-limit: 5
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: '09:37'
+      timezone: Asia/Shanghai
+    open-pull-requests-limit: 5

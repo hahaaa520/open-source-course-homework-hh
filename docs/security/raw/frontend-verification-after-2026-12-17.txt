@@ -1,0 +1,36 @@
+npm warn deprecated recharts@2.15.4: 1.x and 2.x branches are no longer active. Bump to Recharts v3 to receive latest features and bugfixes. See https://github.com/recharts/recharts/wiki/3.0-migration-guide
+npm warn deprecated eslint@9.39.5: This version is no longer supported. Please see https://eslint.org/version-support for other options.
+
+added 472 packages, and audited 473 packages in 3m
+
+73 packages are looking for funding
+  run `npm fund` for details
+
+found 0 vulnerabilities
+my-app@0.0.0 D:\简历\open-source-course-homework-hh\demo\wind-ops
++-- @hookform/resolvers@5.9.2
+| `-- ajv@8.20.0 deduped
++-- ajv@8.20.0
+`-- eslint@9.39.5
+  +-- @eslint/eslintrc@3.3.7
+  | `-- ajv@6.15.0
+  `-- ajv@6.15.0
+
+
+> my-app@0.0.0 lint
+> eslint .
+
+
+> my-app@0.0.0 build
+> tsc -b && vite build
+
+vite v7.3.8 building client environment for production...
+transforming...
+✓ 1713 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.69 kB │ gzip:   0.48 kB
+dist/assets/index-CIFxcxOK.css    44.20 kB │ gzip:   9.37 kB
+dist/assets/index-D97hxEHJ.js     347.00 kB │ gzip: 109.01 kB
+✓ built in 19.95s
+found 0 vulnerabilities

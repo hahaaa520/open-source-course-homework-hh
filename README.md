@@ -29,11 +29,29 @@
 | [`docs/自测报告_f25011306_华心怡.docx`](docs/自测报告_f25011306_华心怡.docx) | 八方面 19 条用例、缺陷清单、真实证据与待本人签署的审核表 |
 | [`docs/06-项目自评与优化记录.md`](docs/06-项目自评与优化记录.md) | 优化前基线、实际缺陷、修复内容、复测结果和剩余边界 |
 | [`docs/ai-review/README.md`](docs/ai-review/README.md) | Ollama 本地模型双报告评审、原始输出与独立校验 |
+| [`docs/evidence/self-check-2026-12-10.json`](docs/evidence/self-check-2026-12-10.json) | 真实本地服务与 Qwen 模型的 19 条 HTTP 自测原始记录 |
 | [`docs/evidence/`](docs/evidence/) | 原始命令输出、19 条 HTTP 自测、真实页面截图和证据索引 |
 | [`docs/风电巡检与运维协同-商业化测算.md`](docs/风电巡检与运维协同-商业化测算.md) | 首年成本、人天单价、报价区间及 ROI |
 | [`docs/commercialization/`](docs/commercialization/) | 项目一页纸、成本拆解表、单价推导表 |
+| [`docs/风电巡检与运维协同-安全报告.md`](docs/风电巡检与运维协同-安全报告.md) | 原始 SBOM、SCA、OpenSSF 预评估与安全建议 |
+| [`docs/security/remediation-2026-12-17.md`](docs/security/remediation-2026-12-17.md) | 依赖升级、整改后 SBOM、零漏洞复扫与持续安全证据 |
+| [`docs/07-评分整改与满分核验.md`](docs/07-评分整改与满分核验.md) | 两份教师报告的扣分映射、整改进度和远程核验边界 |
+| [`SECURITY.md`](SECURITY.md) | 私密漏洞报告、响应时限、协调披露与课程数据边界 |
 
 商业化训练口径：首年内部成本 274,000 元，训练报价区间 361,680～460,320 元。该区间高于合成访谈的 250,000 元首期预算上限，且保守收益假设下首年 ROI 为负，因此只支持受控验证，不构成正式报价或采购建议。
+
+### 核心闭环快速核验
+
+| 核验点 | 代码与证据入口 |
+| --- | --- |
+| 真实模型接入 | [`docs/ai-review/README.md`](docs/ai-review/README.md)、[`docs/evidence/self-check-2026-12-10.json`](docs/evidence/self-check-2026-12-10.json)；协议替身不冒充真实模型 |
+| 人工确认与具名留痕 | `POST /api/v1/reviews/{review_id}/approve` 与 `/reject`；回归见 [`backend/tests/test_api.py`](backend/tests/test_api.py) 和 [`backend/tests/test_reliability.py`](backend/tests/test_reliability.py) |
+| 负例拒答与安全停止 | 缺失、冲突、来源中断、提示词注入、越权、超长输入和异常模型输出测试；公开静态版不伪称在线智能体 |
+| 幂等回放与审计追踪 | 相同幂等键保持运行、输出与轨迹一致；`GET /api/v1/audit/runs/{run_id}` 按组织隔离，跨组织读取返回 404 |
+| 开源协作 | [Issue 截图](docs/evidence/github-issue-3-2026-12-05.png)、[PR 截图](docs/evidence/github-pr-4-2026-12-05.png)及下方原始链接 |
+| 持续安全 | [`CI`](.github/workflows/ci.yml)、[`CodeQL`](.github/workflows/codeql.yml)、[`Dependabot`](.github/dependabot.yml) 和 [`CODEOWNERS`](.github/CODEOWNERS) |
+
+当前后端自动化共 **21 项测试**（参数化展开计数），覆盖 FTS5、组织与角色权限、人工复核、幂等、审计、异常降级和模型协议。工作流配置只有推送后才可在 GitHub 上实际运行；本地通过不等于远程 CI 已通过。
 
 ## 开源协作记录
 

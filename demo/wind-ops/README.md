@@ -31,14 +31,14 @@
 
 ```bash
 npm ci
-npm run dev -- --host 0.0.0.0 --port 7100
+npm run dev -- --host 127.0.0.1 --port 7100
 ```
 
 如需联调，先按 `../../backend/README.md` 启动后端，再执行：
 
 ```bash
 cp .env.example .env.local
-npm run dev -- --host 0.0.0.0 --port 7100
+npm run dev -- --host 127.0.0.1 --port 7100
 ```
 
 ## 构建与检查

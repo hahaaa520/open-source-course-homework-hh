@@ -28,6 +28,8 @@ python -m venv .venv
 
 测试替身只验证模型网关契约、引用白名单和异常降级，不代表真实外部模型已通过。当前默认返回 `model_status=not_configured`。
 
+当前共有 **21 项自动化测试**（按参数化用例展开计数）。除正常闭环外，`tests/test_reliability.py` 还集中验证：退回原因与决定人留痕、重复决定返回 409、幂等回放保持输出与轨迹一致、跨组织审计返回 404、501 字查询返回统一校验错误，以及非法 JSON、空摘要和空引用不会进入复核草稿。真实模型证据仍以 `docs/evidence/self-check-2026-12-10.json` 和 `docs/ai-review/` 为准。
+
 ## 可选：接入本地 Ollama 真实模型
 
 默认配置仍然安全降级。以下 Bash 命令只在当前进程显式启用模型，不修改 `backend/config.yaml`，也不需要密钥：
@@ -51,7 +53,7 @@ Windows PowerShell 可使用 `$env:WIND_OPS_MODEL_ENABLED="true"` 等语法设�
 cd demo/wind-ops
 cp .env.example .env.local
 npm ci
-npm run dev -- --host 0.0.0.0 --port 7100
+npm run dev -- --host 127.0.0.1 --port 7100
 ```
 
 公开部署时不要设置 `VITE_API_BASE_URL`，公开版保持静态降级，避免访问访客的 localhost。

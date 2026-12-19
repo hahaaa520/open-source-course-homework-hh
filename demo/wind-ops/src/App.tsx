@@ -479,7 +479,10 @@ function HarnessView({ initialScenario, autoNonce, runs, onComplete, onSource, a
   }
 
   useEffect(() => {
-    if (autoNonce > 0) void execute(initialScenario)
+    if (autoNonce <= 0) return
+    // 把显式运行放到异步回调，避免 effect 同步触发级联渲染；卸载时取消尚未开始的任务。
+    const timer = window.setTimeout(() => { void execute(initialScenario) }, 0)
+    return () => window.clearTimeout(timer)
     // autoNonce 只响应父页面的一次显式运行请求；切换渲染不能重复创建业务记录。
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [autoNonce])
