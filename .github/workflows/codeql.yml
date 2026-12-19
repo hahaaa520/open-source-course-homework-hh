@@ -27,7 +27,7 @@ jobs:
       - name: 检出仓库
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
       - name: 初始化 CodeQL
-        uses: github/codeql-action/init@9418214df1f2c4b8128c770156c409013b07d6b9
+        uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c
         with:
           languages: ${{ matrix.language }}
           build-mode: none
